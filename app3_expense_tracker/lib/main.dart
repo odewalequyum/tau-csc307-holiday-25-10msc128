@@ -30,7 +30,7 @@ class ExpenseTrackerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Personal Expense & Budget Tracker',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.emerald),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
       home: const BudgetHomeScreen(),
     );
   }
@@ -213,7 +213,7 @@ class _BudgetHomeScreenState extends State<BudgetHomeScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: DropdownButtonFormField<String>(
-              value: _categoryFilter,
+              initialValue: _categoryFilter,
               decoration: const InputDecoration(
                 labelText: 'Filter by Category',
                 isDense: true,
