@@ -24,10 +24,7 @@ class SmartCalculatorApp extends StatelessWidget {
             ),
           ),
           body: const TabBarView(
-            children: [
-              UnitConverterTab(),
-              Center(child: Text('CGPA Calculator coming next...')),
-            ],
+            children: [UnitConverterTab(), CgpaCalculatorTab()],
           ),
         ),
       ),
@@ -184,6 +181,178 @@ class _UnitConverterTabState extends State<UnitConverterTab> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class CourseEntry {
+  CourseEntry({required this.title, required this.units, required this.grade});
+  final String title;
+  final int units;
+  final String grade;
+
+  double get points {
+    switch (grade) {
+      case 'A':
+        return 5.0;
+      case 'B':
+        return 4.0;
+      case 'C':
+        return 3.0;
+      case 'D':
+        return 2.0;
+      case 'E':
+        return 1.0;
+      default:
+        return 0.0;
+    }
+  }
+}
+
+class CgpaCalculatorTab extends StatefulWidget {
+  const CgpaCalculatorTab({super.key});
+
+  @override
+  State<CgpaCalculatorTab> createState() => _CgpaCalculatorTabState();
+}
+
+class _CgpaCalculatorTabState extends State<CgpaCalculatorTab> {
+  final _formKey = GlobalKey<FormState>();
+  final _titleController = TextEditingController();
+  final _unitsController = TextEditingController();
+  String _grade = 'A';
+  final List<CourseEntry> _courses = [];
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _unitsController.dispose();
+    super.dispose();
+  }
+
+  void _addCourse() {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _courses.add(
+        CourseEntry(
+          title: _titleController.text.trim(),
+          units: int.parse(_unitsController.text.trim()),
+          grade: _grade,
+        ),
+      );
+      _titleController.clear();
+      _unitsController.clear();
+    });
+  }
+
+  int get _totalUnits => _courses.fold<int>(0, (sum, c) => sum + c.units);
+
+  double get _gpa {
+    if (_totalUnits == 0) return 0;
+    final totalPoints = _courses.fold<double>(
+      0,
+      (sum, c) => sum + (c.units * c.points),
+    );
+    return totalPoints / _totalUnits;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Form(
+            key: _formKey,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextFormField(
+                    controller: _titleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Course Code',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextFormField(
+                    controller: _unitsController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Units',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) {
+                      final n = int.tryParse((v ?? '').trim());
+                      if (n == null || n <= 0) return '1+';
+                      return null;
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                DropdownButton<String>(
+                  value: _grade,
+                  items: ['A', 'B', 'C', 'D', 'E', 'F']
+                      .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+                      .toList(),
+                  onChanged: (v) => setState(() => _grade = v ?? 'A'),
+                ),
+                IconButton.filled(
+                  onPressed: _addCourse,
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Total Units: $_totalUnits',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    'GPA / CGPA: ${_gpa.toStringAsFixed(2)}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _courses.isEmpty
+                ? const Center(child: Text('No courses added yet.'))
+                : ListView.builder(
+                    itemCount: _courses.length,
+                    itemBuilder: (context, i) {
+                      final c = _courses[i];
+                      return Card(
+                        child: ListTile(
+                          title: Text(c.title),
+                          subtitle: Text('${c.units} units • Grade ${c.grade}'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () =>
+                                setState(() => _courses.removeAt(i)),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }
