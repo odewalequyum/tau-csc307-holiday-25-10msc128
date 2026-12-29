@@ -107,7 +107,7 @@ class _ProfileCardAppState extends State<ProfileCardApp> {
                         ListTile(
                           leading: Icon(Icons.phone_outlined),
                           title: Text('Phone'),
-                          subtitle: Text('+234 800 000 0000'),
+                          subtitle: Text('+234 907 216 2977'),
                         ),
                         Divider(height: 1),
                         ListTile(
